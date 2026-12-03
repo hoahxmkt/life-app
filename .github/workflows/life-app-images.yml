@@ -1,0 +1,94 @@
+name: life-app images
+
+# Fork-only (hoahxmkt/life-app): builds the api and web images for the Viettin server and pushes
+# them to GHCR, so Coolify only pulls (the server has 2 vCPU / 2 GB shared with other sites and
+# must never build). Upstream's docker-publish.yml is left as it is to keep merges from upstream
+# clean; disable it in the fork's Actions tab instead (docs/ARCHITECTURE-NOTES.md, "Deploy").
+#
+# Tags: `edge` and `sha-<7>` on every push to main, plus whatever tag is typed on a manual run.
+# amd64 only: the server is x86_64 and QEMU arm64 builds triple the run time.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'api/**'
+      - 'frontend/**'
+      - 'web/**'
+      - 'catalogue/**'
+      - 'scripts/catalogue/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/life-app-images.yml'
+      - '!frontend/ios/**'
+      - '!frontend/android/**'
+      - '!**/*.md'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Extra image tag (for example v0.1.0); empty for edge and sha only'
+        required: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: life-app-images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'hoahxmkt/life-app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: api
+            context: ./api
+            file: ./api/Dockerfile
+          - image: web
+            context: .
+            file: ./web/Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Version metadata
+        id: v
+        run: |
+          echo "VERSION=main-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        id: meta
+        with:
+          images: ghcr.io/hoahxmkt/life-app-${{ matrix.image }}
+          tags: |
+            type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha,prefix=sha-,format=short
+            type=raw,value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          pull: true
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/amd64
+          build-args: |
+            VERSION=${{ steps.v.outputs.VERSION }}
+            VCS_REF=${{ github.sha }}
+            BUILD_DATE=${{ steps.v.outputs.BUILD_DATE }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=life-app-${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=life-app-${{ matrix.image }}
