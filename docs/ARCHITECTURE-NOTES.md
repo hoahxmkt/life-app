@@ -127,8 +127,8 @@ merge tự hợp theo id, reset hồ sơ tự xoá (`RESET_MAPS` bao gồm `STAM
 ## 4. i18n tiếng Việt đầy đủ tới đâu
 
 - Có hệ thống đa ngôn ngữ (`lib/i18n.js`, `lib/i18n-core.js`), khoá là câu tiếng Anh. `locales/vi.js`
-  có **đủ 5.971/5.971 khoá** (`node scripts/check-locales.mjs` báo 26 locale, mỗi locale 5971 khoá, khớp nhau
-  ). 106 khoá giữ nguyên tiếng Anh nhưng đều là thuật ngữ (Superset, AMRAP, EMOM, Passkey, km...).
+  có **đủ 5.971/5.971 khoá** (`node scripts/check-locales.mjs` báo 26 locale, mỗi locale 5.971
+  khoá, khớp nhau). 106 khoá giữ nguyên tiếng Anh nhưng đều là thuật ngữ (Superset, AMRAP, EMOM, Passkey, km...).
 - Định dạng số/ngày theo `vi-VN` (`Intl`), tuần bắt đầu thứ Hai (đã thấy trên màn hình). Chưa có
   định dạng tiền: module Tài chính tự viết hàm `formatVnd(1250000) → "1.250.000đ"`.
 - **Thiếu:** tên và hướng dẫn bài tập (5.632 bài) **không có tiếng Việt** (`catalogue/i18n/` và
