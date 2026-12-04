@@ -1,0 +1,107 @@
+# life-app trên Coolify "Viettin Tino" (103.241.43.28): 2 vCPU, 2 GB RAM, dùng chung với 2 site
+# WordPress của khách, Traefik của Coolify đứng trước. Xem docs/ARCHITECTURE-NOTES.md, mục
+# "Deploy lên Viettin". CHƯA DEPLOY: chờ chủ chốt tên miền và cho phép.
+#
+# Không build trên server: image do GitHub Actions (.github/workflows/life-app-images.yml) build
+# và đẩy lên GHCR, Coolify chỉ pull. Không mở cổng ra host: Traefik của Coolify nói chuyện với
+# container web qua mạng của Coolify (đặt Domain của service `web` là https://<tên miền>:8080).
+#
+# Tổng RAM giới hạn: api 256 MB + web 96 MB + backup 32 MB = 384 MB (đo lúc chạy không tải trên
+# máy dev: api ~51 MB, web ~9 MB).
+
+services:
+  api:
+    image: ghcr.io/hoahxmkt/life-app-api:${IMAGE_TAG:-edge}
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - DATA_DIR=/data
+      - TRUST_PROXY=1
+      # Passkey gắn với đúng tên miền và cần HTTPS cùng origin với app.
+      - RP_ID=${RP_ID:?đặt RP_ID = tên miền, ví dụ life.example.vn}
+      - ORIGIN=${ORIGIN:?đặt ORIGIN = https://<tên miền>}
+      - RP_NAME=${RP_NAME:-Life}
+      - DEFAULT_LANG=vi
+      # Tài khoản đầu tiên thành admin; sau khi tạo xong hồ sơ của mình thì bật INVITE_ONLY=1.
+      - FIRST_USER_ADMIN=1
+      - INVITE_ONLY=${INVITE_ONLY:-0}
+      - ALLOW_GUEST=0
+      # Tắt bằng cấu hình, không xoá code (life-app-spec.md mục 2).
+      - COACH_DISABLED=1
+      - API_TOKENS=off
+      - AUDIT_IP=off
+      # OIDC, Strava (INTEGRATIONS), thư viện cộng đồng (LIBRARY), TRAINERS, MCP: để trống là tắt.
+      - SESSION_DAYS=${SESSION_DAYS:-90}
+      - MEDIA_QUOTA_MB=${MEDIA_QUOTA_MB:-200}
+      - MEDIA_MIN_FREE_MB=${MEDIA_MIN_FREE_MB:-512}
+      - NODE_OPTIONS=--max-old-space-size=192
+    volumes:
+      - ./data:/data
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  web:
+    image: ghcr.io/hoahxmkt/life-app-web:${IMAGE_TAG:-edge}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      # Cổng cao hơn 1024 để nginx (uid 101) không cần sysctl; Traefik trỏ vào cổng này.
+      - NGINX_PORT=8080
+      - BACKEND=api
+      - PORT=3000
+      - RESOLVER=127.0.0.11
+      - CF_CONNECTING_IP=
+      - BASE_PATH=
+      - MEDIA_UPLOAD_MAX=${MEDIA_UPLOAD_MAX:-112m}
+    expose:
+      - "8080"
+    mem_limit: 96m
+    memswap_limit: 96m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:8080/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  # Backup ./data hằng ngày lúc 03:15 (giờ VN), giữ KEEP_DAYS bản trong ./backups trên server.
+  # Ghi của api là ghi tạm rồi đổi tên (api/durable.js), nên mỗi file trong bản nén đều nguyên vẹn.
+  # Script nằm ngay trong file này (resource Compose trên Coolify không có file repo để mount).
+  # Bản sao ra ngoài server: Mac mini kéo về bằng rsync qua SSH (ARCHITECTURE-NOTES.md).
+  backup:
+    image: alpine:3.22
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+      - KEEP_DAYS=${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./data:/data:ro
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache tzdata >/dev/null
+        cat > /usr/local/bin/backup.sh <<'SH'
+        #!/bin/sh
+        set -eu
+        out="/backups/life-data-$$(date +%Y-%m-%d_%H%M).tar.gz"
+        tar czf "$$out.part" -C / data
+        mv "$$out.part" "$$out"
+        find /backups -name 'life-data-*.tar.gz' -mtime +"$${KEEP_DAYS:-14}" -delete
+        echo "backup: $$out ($$(du -h "$$out" | cut -f1))"
+        SH
+        chmod +x /usr/local/bin/backup.sh
+        echo '15 3 * * * /usr/local/bin/backup.sh' > /etc/crontabs/root
+        exec crond -f -l 8
+    mem_limit: 32m
+    cpus: 0.25
