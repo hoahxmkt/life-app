@@ -17,15 +17,20 @@ services:
       - PORT=3000
       - DATA_DIR=/data
       - TRUST_PROXY=1
-      # Passkey gắn với đúng tên miền và cần HTTPS cùng origin với app.
-      - RP_ID=${RP_ID:?đặt RP_ID = tên miền, ví dụ life.example.vn}
-      - ORIGIN=${ORIGIN:?đặt ORIGIN = https://<tên miền>}
+      # Passkey gắn với đúng tên miền và cần HTTPS cùng origin với app. Đặt hai biến này trong
+      # Coolify; đang chạy tạm ở life.103.241.43.28.sslip.io, sẽ chuyển sang life.byfocus.space
+      # (docs/ARCHITECTURE-NOTES.md, "Chuyển tên miền").
+      - RP_ID=${RP_ID:-life.byfocus.space}
+      - ORIGIN=${ORIGIN:-https://life.byfocus.space}
       - RP_NAME=${RP_NAME:-Life}
       - DEFAULT_LANG=vi
       # Tài khoản đầu tiên thành admin; sau khi tạo xong hồ sơ của mình thì bật INVITE_ONLY=1.
       - FIRST_USER_ADMIN=1
       - INVITE_ONLY=${INVITE_ONLY:-0}
       - ALLOW_GUEST=0
+      # Mật khẩu: cách đăng nhập không gắn với tên miền, để qua được lần đổi tên miền (passkey thì
+      # không). Đặt mật khẩu ở Cài đặt sau khi tạo hồ sơ.
+      - PASSWORD_LOGIN=${PASSWORD_LOGIN:-1}
       # Tắt bằng cấu hình, không xoá code (life-app-spec.md mục 2).
       - COACH_DISABLED=1
       - API_TOKENS=off
