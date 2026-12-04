@@ -21,9 +21,11 @@ dưới đây đã kiểm tra trên code và chạy thử trên Mac mini ngày 0
   với `VITE_MOBILE=1` được chép vào `android/app/src/main/assets/public`, chạy trong WebView.
 - Có 4 kênh (product flavor) trong `android/app/build.gradle`: `sideload` (mặc định, APK tự cài),
   `play`, `fdroid`, `offline` (appId thêm `.offline`). Dùng `sideload`.
-- `appId` hiện là `ch.duartesantos.opengym`. Nếu giữ nguyên thì APK của mình không cài đè được lên
-  openGym gốc (khác chữ ký) và ngược lại. **Cần chủ quyết** có đổi sang appId riêng (ví dụ
-  `vn.hoahx.life`) ở Giai đoạn 6 không; đổi sớm thì đỡ phải gỡ app và mất dữ liệu cục bộ sau này.
+- `appId` của fork là **`vn.byfocus.lifeapp`** (chủ đồng ý 04/12/2026), nên APK này cài song song
+  được với openGym gốc (`ch.duartesantos.opengym`). Chỉ đổi `applicationId` (app và đồng hồ Wear OS,
+  hai cái phải trùng nhau), `appId` trong `capacitor.config.json` và hai chuỗi `package_name`,
+  `custom_url_scheme`. `namespace` Java vẫn là `ch.duartesantos.opengym` để không phải dời file Java,
+  tránh xung đột khi kéo cập nhật từ upstream. Tên hiển thị vẫn là "openGym", đổi ở Giai đoạn 6.
 - App tự kiểm tra cập nhật từ GitHub Releases của `DuarteSantos8/openGym` (`src/lib/update.js`).
   Bản fork build với `VITE_UPDATE_REPO=hoahxmkt/life-app` để không bị mời cài bản gốc.
 
@@ -38,14 +40,25 @@ cd android && ./gradlew assembleSideloadDebug          # APK debug, cài thẳng
 adb install -r app/build/outputs/apk/sideload/debug/app-sideload-debug.apk
 ```
 
-Máy Mac mini **thiếu**, chưa cài vì nặng (theo quy tắc, chờ chủ đồng ý):
+Đã cài trên Mac mini (04/12/2026), không cần sudo:
 
-| Thiếu | Cách cài | Dung lượng ước tính |
+| Thành phần | Cách cài | Vị trí |
 |---|---|---|
-| JDK 21 (Gradle cần Java 21) | `brew install --cask temurin@21` | ~200 MB |
-| Android SDK (platform 36, build-tools 36, platform-tools) | `brew install --cask android-commandlinetools` rồi `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`, đặt `ANDROID_HOME=/opt/homebrew/share/android-commandlinetools` | ~1,5 GB (cộng ~1 GB cache Gradle lần build đầu) |
-| (tuỳ chọn) Android Studio thay cho hai dòng trên | `brew install --cask android-studio` | ~3–4 GB |
-| CocoaPods (chỉ cho iOS, không cần) | `brew install cocoapods` | |
+| JDK 21 | `brew install openjdk@21` (bản cask temurin là .pkg, cần sudo) | `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home` |
+| Android command-line tools | tải zip từ dl.google.com (brew cask bị đứt mạng giữa chừng) | `~/Library/Android/sdk/cmdline-tools/latest` |
+| Platform 36, build-tools 36.0.0 | `sdkmanager "platforms;android-36" "build-tools;36.0.0"` | `ANDROID_HOME=~/Library/Android/sdk` |
+
+Build đầu tiên `./gradlew :app:assembleSideloadDebug` mất 21 phút (tải Gradle và thư viện), các lần sau
+nhanh hơn nhiều. Biến môi trường cần trước khi chạy Gradle:
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME=~/Library/Android/sdk
+```
+
+APK debug đầu tiên (246 MB, có sẵn animation 180 px): `~/Projects/life-app-builds/life-app-0.0-appid-debug.apk`.
+Bản debug có gói `vn.byfocus.lifeapp.test` (build type debug tự thêm `.test`), nên cài song song được với
+bản phát hành `vn.byfocus.lifeapp` sau này.
 
 `adb` đã có sẵn (`/opt/homebrew/bin/adb`), nên khi có APK là cài lên điện thoại qua USB được ngay.
 Animation trong repo chỉ có cỡ 180 px (giấy phép Gym visual, `NOTICE.md`), APK tự build sẽ dùng cỡ này.
@@ -223,13 +236,20 @@ trỏ DNS.**
   push vào `main` có đổi `api/`, `frontend/`, `web/`, `catalogue/` thì build `linux/amd64` và đẩy
   `ghcr.io/hoahxmkt/life-app-api` và `ghcr.io/hoahxmkt/life-app-web` với tag `edge` và `sha-<7 ký tự>`.
   Chạy tay (workflow_dispatch) được, kèm một tag tuỳ chọn như `v0.1.0`.
-- Không sửa `docker-publish.yml` của upstream để kéo cập nhật không xung đột. **Đề nghị chủ tắt trong
-  tab Actions của fork** (hoặc `gh workflow disable -R hoahxmkt/life-app <tên>`): `docker-publish.yml`
-  (sẽ đẩy thêm `opengym-*` đa nền tảng, tốn thời gian), `pages.yml` (deploy bản demo lên GitHub
-  Pages), `ios.yml` (chạy máy macOS cho mọi PR), `cla.yml`/`cla-issue.yml`, `release-assets.yml`.
-  `mirror.yml` đã tự bỏ qua vì chỉ chạy cho repo gốc. Giữ `test.yml`.
-- Package GHCR mới tạo sẽ ở chế độ private: hoặc chuyển sang public (mã nguồn đã public theo AGPL),
-  hoặc thêm thông tin đăng nhập GHCR (PAT `read:packages`) vào Coolify để pull.
+- Không sửa file workflow của upstream để kéo cập nhật không xung đột; tắt chúng trong fork bằng
+  `gh workflow disable`. **Đã tắt (04/12/2026):** `cla.yml`, `docker-publish.yml`, `ios.yml`,
+  `mirror.yml`. Đang bật: `test.yml`, `life-app-images.yml`.
+- GitHub chỉ cho tắt workflow đã từng chạy một lần. Các file chưa chạy lần nào nên chưa tắt được:
+  `pages.yml` (chạy khi push `main` có đổi `frontend/`), `release-assets.yml`, `release-check.yml`
+  (khi tạo release/tag `v*`), `audit.yml` (hằng tuần), `cla-issue.yml` (khi có comment). Lần đầu một
+  cái hiện ra trong tab Actions thì tắt ngay:
+  `gh api -X PUT repos/hoahxmkt/life-app/actions/workflows/<file>.yml/disable`.
+- Package GHCR `life-app-api` và `life-app-web` được tạo ở chế độ **public** (theo repo public).
+  GitHub không có API đổi chế độ, phải bấm tay: Package settings → Danger Zone → Change visibility →
+  Private, ở https://github.com/users/hoahxmkt/packages/container/life-app-api/settings và
+  https://github.com/users/hoahxmkt/packages/container/life-app-web/settings. Khi đã private, Coolify
+  cần đăng nhập GHCR để pull: tạo PAT (classic) chỉ có quyền `read:packages`, thêm vào Coolify ở
+  Servers → Docker Registries (hoặc `docker login ghcr.io` trên server).
 
 ### Compose cho Coolify
 
@@ -262,6 +282,46 @@ Volume `./data` (Coolify đặt ở `/data/coolify/applications/<uuid>/data`): c
 3. Ngoài ra mỗi thiết bị có bản cục bộ và tự xuất được JSON ở Cài đặt → Dữ liệu & sao lưu.
 4. Thử khôi phục một lần sau khi deploy: giải nén một bản vào một stack thử, đăng nhập được là đạt.
 
+### Đang chạy (04/12/2026)
+
+- Coolify: project **Life App**, service **life-app** (uuid `jntmc45jja7rs3wpjlqk0fpc`) trên server
+  Viettin Tino (id 3), tạo từ `deploy/viettin/docker-compose.yml`. Thư mục trên server:
+  `/data/coolify/services/jntmc45jja7rs3wpjlqk0fpc/` (`data/`, `backups/`, `docker-compose.yml`).
+- Địa chỉ tạm: **https://life.103.241.43.28.sslip.io** (sslip.io tự phân giải về IP server, Traefik
+  cấp được Let's Encrypt), vì DNS `life.byfocus.space` chưa có. Biến trong Coolify:
+  `RP_ID=life.103.241.43.28.sslip.io`, `ORIGIN=https://life.103.241.43.28.sslip.io`, `RP_NAME=Life`,
+  `PASSWORD_LOGIN=1`.
+- Đã kiểm tra: trang chủ 200 với chứng chỉ Let's Encrypt, `/api/health` ok; tạo passkey, đăng xuất,
+  đăng nhập lại bằng passkey được (trình duyệt headless với authenticator ảo), sau đó đã xoá hồ sơ thử
+  nên server còn 0 hồ sơ: **hồ sơ đầu tiên chủ tạo sẽ là admin** (`FIRST_USER_ADMIN=1`). Backup chạy
+  tay một lần ra `backups/life-data-*.tar.gz`. RAM: api 37 MB, web 11 MB, backup 1 MB; `free -m` còn
+  919 MB khả dụng (trước deploy 994 MB). viettinbpo.com và mocanhaiphong.mathanoihaiphong.com vẫn 200.
+- Image đang pull không cần đăng nhập vì package GHCR còn public. Khi chủ chuyển sang private, phải
+  `docker login ghcr.io` trên server Viettin bằng PAT `read:packages` trước lần deploy kế tiếp.
+- Cập nhật app: push vào `main` → workflow build `edge` → bấm Redeploy service trong Coolify (Coolify
+  chỉ truy cập qua Tailscale nên webhook GitHub không tới được).
+
+### Chuyển sang life.byfocus.space
+
+Tài khoản và dữ liệu giữ nguyên khi đổi tên miền: dữ liệu nằm trong `./data`, không gắn với tên
+miền. Chỉ **passkey** gắn với tên miền (`RP_ID`), nên trước khi đổi phải có một cách đăng nhập khác.
+
+1. Trước khi đổi: đăng nhập ở địa chỉ tạm, vào Cài đặt → Tài khoản đặt **mật khẩu** (đã bật
+   `PASSWORD_LOGIN=1`). Nếu có điện thoại đã ghép với server thì phiên của nó (bearer token) cũng giữ
+   được qua lần đổi, nhưng cần sửa địa chỉ server trong app.
+2. Thêm bản ghi DNS: A, `life`, `103.241.43.28`, DNS only. Kiểm tra `dig +short life.byfocus.space`.
+3. Coolify → service life-app → service `web` → Domains: thêm `https://life.byfocus.space:8080`
+   (giữ địa chỉ sslip.io bên cạnh trong lúc chuyển nếu muốn, Traefik phục vụ cả hai).
+4. Đổi biến `RP_ID=life.byfocus.space`, `ORIGIN=https://life.byfocus.space`, rồi Redeploy. Từ lúc này
+   server chỉ chấp nhận passkey và yêu cầu từ origin mới; địa chỉ sslip.io còn mở được trang nhưng
+   không đăng nhập được, có thể xoá khỏi Domains.
+5. Mở https://life.byfocus.space, đăng nhập bằng **mật khẩu**, vào Cài đặt → Tài khoản tạo passkey
+   mới. Passkey cũ (của sslip.io) vô dụng, xoá đi cho gọn.
+6. Mất cả mật khẩu lẫn passkey: tạo mã khôi phục dùng một lần ngay trên server, không phụ thuộc tên
+   miền (`api/recover.js`): trên server Viettin chạy
+   `docker exec api-jntmc45jja7rs3wpjlqk0fpc node recover.js "<tên hồ sơ>"`, rồi nhập mã ở màn đăng
+   nhập → "Mất quyền truy cập?". Máy nhập mã nhận passkey mới cho đúng tên miền đang chạy.
+
 ### Tên miền và HTTPS
 
 Passkey gắn với đúng một hostname (`RP_ID`) và chỉ chạy trên HTTPS cùng origin với app. Web và
@@ -276,9 +336,11 @@ không sao.
 
 ## 9. Những việc cần chủ quyết
 
-1. Tên miền cho app (để đặt `RP_ID`/`ORIGIN`) và cho phép deploy lên Viettin.
-2. Cài JDK 21 + Android SDK (~2,5 GB tính cả cache) trên Mac mini để build APK.
-3. Đổi `appId` Android sang id riêng hay giữ `ch.duartesantos.opengym`.
-4. Tắt các workflow upstream trong fork (mục 8) và để package GHCR public hay private.
-5. Đồng ý sửa hai dòng `STAMPED_MAPS` trong `sync-merge.js` / `sync-stamps.js` cho module mới (mục 3).
-6. Các câu ở mục 11 của đặc tả (bảng hũ, quỹ Khác, dư nợ WeGreat, giáo án, ô lỗi dinh dưỡng).
+Đã quyết (04/12/2026): merge Giai đoạn 0; cho deploy lên Viettin; cài JDK 21 + Android SDK; appId
+`vn.byfocus.lifeapp`; tắt workflow upstream; package GHCR private; sửa `STAMPED_MAPS` ở Giai đoạn 1.
+
+Còn chờ:
+
+1. Tên miền con (gốc `byfocus.space` đang chạy site khác) để đặt `RP_ID`/`ORIGIN`, rồi mới deploy.
+2. Bấm tay chuyển hai package GHCR sang private và tạo PAT `read:packages` cho Coolify (mục 8).
+3. Các câu ở mục 11 của đặc tả (bảng hũ, quỹ Khác, dư nợ WeGreat, giáo án, ô lỗi dinh dưỡng).

@@ -54,8 +54,11 @@ if [ -n "$apk" ] && [ -f "$apk" ]; then
   if grep -qE 'com\.garmin\.android\.connectiq' <<<"$manifest"; then
     echo "$apk: the manifest names Garmin's Connect IQ SDK"; fail=1
   fi
-  if ! grep -q 'ch.duartesantos.opengym.offline' <<<"$manifest"; then
-    echo "$apk: not the openGym Offline package (ch.duartesantos.opengym.offline)"; fail=1
+  # The package is the app's applicationId plus ".offline", read from app/build.gradle so a fork
+  # with its own applicationId (life-app: vn.byfocus.lifeapp) passes the same check.
+  appid=$(sed -n 's/^[[:space:]]*applicationId[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle | head -1)
+  if ! grep -qF "${appid}.offline" <<<"$manifest"; then
+    echo "$apk: not the openGym Offline package (${appid}.offline)"; fail=1
   fi
   [ "$fail" = 0 ] && echo "$apk: no INTERNET, no network state, no installer, no Play services, no Garmin"
 elif [ -n "${CHECK_OFFLINE_SKIP_GRADLE:-}" ]; then
