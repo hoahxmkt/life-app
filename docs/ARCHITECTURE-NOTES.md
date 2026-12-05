@@ -344,3 +344,18 @@ Còn chờ:
 1. Tên miền con (gốc `byfocus.space` đang chạy site khác) để đặt `RP_ID`/`ORIGIN`, rồi mới deploy.
 2. Bấm tay chuyển hai package GHCR sang private và tạo PAT `read:packages` cho Coolify (mục 8).
 3. Các câu ở mục 11 của đặc tả (bảng hũ, quỹ Khác, dư nợ WeGreat, giáo án, ô lỗi dinh dưỡng).
+
+## 10. Giai đoạn 1: module Tài chính (đã làm)
+
+- Code: `frontend/src/modules/finance/` (logic thuần `.ts` có test, màn hình `views/*.jsx`, chuỗi
+  tiếng Việt riêng `strings.js`, CSS riêng `finance.css` với tiền tố `fin-`). Route `/money/*`
+  (một dòng trong `App.jsx`), tab "Tiền" thứ 6 trong `TabBar.jsx` (Giai đoạn 4 sẽ làm lại thanh
+  điều hướng).
+- Đồng bộ: `finVaults`, `finFunds`, `finTxns` thêm vào `STAMPED_MAPS` và `OWN_MERGE` ở
+  `lib/sync-merge.js` và `api/sync-stamps.js`. `finSettings` (thu nhập tham chiếu) là khoá thường.
+- 4 kho, 14 quỹ của bảng 4.2 là **mặc định trong code** (`seed.ts`), không ghi vào tài liệu cho tới
+  khi chủ sửa một quỹ. Nhờ vậy hai máy mở app lần đầu không ghi đè sửa đổi của nhau.
+- Mỗi khoản thu lưu luôn các dòng phân bổ (`alloc: [{ fund, mode, value, amount }]`), nên đổi cấu hình
+  không đổi quá khứ. Số dư luôn tính lại từ giao dịch.
+- Thư viện mới: `@tanstack/react-table` (v9, chỉ phần lõi) cho Sổ giao dịch, nằm trong chunk lazy
+  của module (~23 KB gzip cả module). Chưa cần TanStack Virtual: sổ hiện 100 dòng mỗi trang.
