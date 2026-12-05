@@ -1,0 +1,116 @@
+/* Module Tài chính. Chỉ dùng token màu và cỡ chữ sẵn có của openGym (index.css), mọi class có
+   tiền tố fin- để không đụng giao diện gym. */
+.fin .fin-neg,.fin-neg{color:var(--red-ink,var(--red))}
+.fin-warn{color:var(--orange-ink,var(--orange))}
+.fin .pos{color:var(--green-ink,var(--green))}
+.fin-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;margin-inline-end:8px;vertical-align:.05em}
+.fin-hint{font-size:var(--fs-footnote);color:var(--label-2);line-height:1.4;margin:6px 2px 12px}
+.fin-label{display:block;font-size:var(--fs-footnote);color:var(--label-2);margin:14px 2px 6px}
+.fin-empty{padding:12px 16px;color:var(--label-2);font-size:var(--fs-subhead)}
+
+/* --- tổng quan --- */
+.fin-today{padding:16px 16px 14px}
+.fin-today-k{font-size:var(--fs-footnote);color:var(--label-2)}
+.fin-today-v{font-size:2.125rem;font-weight:700;letter-spacing:-.026em;line-height:1.15;font-variant-numeric:tabular-nums}
+.fin-today-s{font-size:var(--fs-footnote);color:var(--label-2);margin-bottom:14px}
+.fin-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fin-actions .btn{padding:11px 8px}
+.fin-quick{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
+.fin-quick::-webkit-scrollbar{display:none}
+.fin-qbtn{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:118px;
+  padding:10px 14px;border-radius:var(--r);background:var(--surface);text-align:start;transition:transform var(--fast) var(--ease)}
+.fin-qbtn:active{transform:scale(.97);background:var(--surface-2)}
+.fin-qbtn-t{font-weight:600;font-size:var(--fs-subhead);display:flex;align-items:center;gap:6px}
+.fin-qbtn-s{font-size:var(--fs-caption);color:var(--label-2)}
+.fin-qbtn-ledger .fin-qbtn-t{color:var(--acc-ink)}
+.fin-alert{display:flex;flex-direction:column;gap:8px}
+.fin-alert-t{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--orange-ink,var(--orange))}
+.fin-alert.ok .fin-alert-t{color:var(--green-ink,var(--green))}
+.fin-alert-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fin-alert-row .btn{width:auto}
+.fin-alert>.btn{width:auto;align-self:flex-start}
+.fin-alert-s{font-size:var(--fs-footnote);color:var(--label-2);line-height:1.4}
+.fin-vault{padding:0;overflow:hidden}
+.fin-vault-h{display:flex;align-items:center;gap:4px;width:100%;padding:14px 16px;text-align:start}
+.fin-vault-n{flex:1;min-width:0;font-weight:600;font-size:var(--fs-body);display:flex;flex-direction:column}
+.fin-vault-c{font-size:var(--fs-caption);font-weight:400;color:var(--label-2)}
+.fin-vault-v{font-weight:600;font-variant-numeric:tabular-nums;margin-inline-end:6px}
+.fin-vault-i{color:var(--label-3);font-size:1rem}
+.fin-funds{border-top:var(--hair,1px) solid var(--sep)}
+.fin-fund{display:flex;flex-direction:column;gap:4px;width:100%;padding:11px 16px;text-align:start;border-bottom:var(--hair,1px) solid var(--sep)}
+.fin-fund:last-child{border-bottom:0}
+.fin-fund:active{background:var(--surface-2)}
+.fin-fund.off{opacity:.55}
+.fin-fund-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.fin-fund-n{font-size:var(--fs-subhead);min-width:0}
+.fin-kind{margin-inline-start:6px;font-size:var(--fs-caption2);color:var(--label-3);text-transform:uppercase;letter-spacing:.03em}
+.fin-fund-v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fin-fund-s{font-size:var(--fs-caption);color:var(--label-2)}
+.fin-bar{height:4px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:2px}
+.fin-bar>span{display:block;height:100%;border-radius:inherit;background:var(--acc)}
+.fin-bar>span.ok{background:var(--green)}
+.fin-bar>span.bad{background:var(--red)}
+.fin-sheet-kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-bottom:12px;font-size:var(--fs-subhead)}
+.fin-sheet-kv>span{color:var(--label-2)}
+.fin-sheet-kv>b{text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+.fin-sheet-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+
+/* --- ghi nhanh --- */
+.fin-amount{font-size:2.75rem;font-weight:700;text-align:center;letter-spacing:-.03em;margin:14px 0 8px;font-variant-numeric:tabular-nums}
+.fin-amount.income{color:var(--green-ink,var(--green))}
+.fin-amount.transfer{color:var(--blue-ink,var(--blue))}
+.fin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
+.fin-key{height:54px;border-radius:var(--r);background:var(--surface);font-size:1.5rem;font-weight:500;
+  display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;transition:transform var(--fast) var(--ease)}
+.fin-key:active{transform:scale(.96);background:var(--surface-2)}
+.sheet .fin-key{background:var(--surface-2)}
+.fin-unit-chips{justify-content:center;align-items:center;gap:6px;margin-bottom:4px}
+.fin-unit-chips .chip{text-transform:none}
+.fin-unit-left{font-size:var(--fs-caption);color:var(--label-2);margin-inline-start:4px}
+.fin-fundbtn{width:100%;background:var(--surface);border-radius:var(--r);margin-bottom:8px;text-align:start}
+.sheet .fin-fundbtn{background:var(--surface-2)}
+.fin-fundbtn .lrow-m{display:flex;flex-direction:column}
+.fin-row2{display:flex;gap:8px;margin:4px 0 12px}
+.fin-row2>.field{flex:1 1 0;min-width:0}
+.fin-row2>.fin-date{flex:none;width:9.5rem}
+.fin-save{margin-bottom:24px}
+.fin-preview .lrow:disabled{opacity:1}
+.fin-short{background:rgba(255,149,0,.14);background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--label);border-radius:var(--r);padding:10px 14px;margin:0 0 8px;font-size:var(--fs-footnote);line-height:1.5}
+.fin-pick-sect .sect-t{display:flex;align-items:center}
+
+/* --- sổ giao dịch --- */
+.fin-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fin-filters .menu-btn{width:auto;flex:1 1 auto;min-width:0}
+.fin-ledger .search,.fin-ledger .srch{margin-bottom:8px}
+.fin-table{margin-top:8px}
+.fin-day{font-size:var(--fs-footnote);color:var(--label-2);font-weight:600;margin:14px 4px 6px}
+.fin-txn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;background:var(--surface);text-align:start;border-bottom:var(--hair,1px) solid var(--sep)}
+.fin-day+.fin-txn{border-top-left-radius:var(--r);border-top-right-radius:var(--r)}
+.fin-table>div:has(+div>.fin-day) .fin-txn,.fin-table>div:last-child .fin-txn{border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r);border-bottom:0}
+.fin-txn:active{background:var(--surface-2)}
+.fin-txn-i{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:1rem;background:var(--surface-2)}
+.fin-txn-i.income{color:var(--green-ink,var(--green))}
+.fin-txn-i.expense{color:var(--red-ink,var(--red))}
+.fin-txn-i.transfer{color:var(--blue-ink,var(--blue))}
+.fin-txn-m{flex:1;min-width:0;display:flex;flex-direction:column}
+.fin-txn-t{font-size:var(--fs-subhead);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-txn-s{font-size:var(--fs-caption);color:var(--label-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-txn-v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fin-alloc{background:var(--surface-2);border-radius:var(--r);padding:10px 14px;margin-bottom:8px;font-size:var(--fs-footnote)}
+.fin-alloc-h{font-weight:600;margin-bottom:6px}
+.fin-alloc-r{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+
+/* --- cài đặt --- */
+.fin-money-field{font-variant-numeric:tabular-nums}
+.fin-plan{margin-top:12px;padding:10px 12px;border-radius:var(--r);background:rgba(52,199,89,.13);background:color-mix(in srgb,var(--green) 13%,transparent);font-size:var(--fs-subhead);line-height:1.45}
+.fin-plan.bad{background:rgba(255,59,48,.14);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.fin-plan-s{font-size:var(--fs-caption);color:var(--label-2);margin-top:2px}
+.sheet .fin-plan{margin:14px 0 12px}
+.fin-settings .sect-t{display:flex;align-items:center}
+.fin-off{opacity:.55}
+.fin-prio{gap:8px}
+.fin-prio-n{width:22px;text-align:center;color:var(--label-2);font-variant-numeric:tabular-nums;flex:none}
+.fin-prio .iconbtn{width:34px;height:34px;flex:none}
+.fin-prio .iconbtn:disabled{opacity:.25}
+.fin-small{width:5rem;text-align:end}
+.fin-settings>.btn{margin:0 0 20px}
